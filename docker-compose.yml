@@ -5,11 +5,21 @@ services:
       dockerfile: deploy/Dockerfile.mcp
     ports:
       - "5081:8080"
-  service:
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      AZURE_SEARCH_ENDPOINT: ${AZURE_SEARCH_ENDPOINT:-}
+      AZURE_SEARCH_INDEX: ${AZURE_SEARCH_INDEX:-loan-documents}
+  coordinator:
     build:
       context: .
       dockerfile: deploy/Dockerfile.service
     ports:
       - "5080:8080"
+    depends_on:
+      - mcp
     environment:
+      ASPNETCORE_URLS: http://+:8080
       MCP_SERVER_URL: http://mcp:8080
+      FOUNDRY_PROJECT_ENDPOINT: ${FOUNDRY_PROJECT_ENDPOINT:-}
+      FOUNDRY_MODEL_DEPLOYMENT: ${FOUNDRY_MODEL_DEPLOYMENT:-}
+      AZURE_SEARCH_API_KEY: ${AZURE_SEARCH_API_KEY:-}

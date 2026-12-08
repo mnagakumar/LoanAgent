@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LoanAgent | Loan case workspace</title>
+  <style>
+    :root{font:16px system-ui;color:#172b4d;background:#f4f7fb}body{max-width:980px;margin:40px auto;padding:0 20px}header,.card{background:white;border:1px solid #d8e1eb;border-radius:12px;padding:22px;margin-bottom:18px}h1{color:#12618a;margin:0}label{display:block;font-weight:600;margin:12px 0 5px}input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #aebdca;border-radius:6px}button{background:#12618a;color:white;border:0;padding:11px 16px;border-radius:6px;margin-top:16px;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fb;padding:14px;border-radius:8px}.notice{color:#8a3c00}
+  </style>
+</head>
+<body>
+  <header><h1>Loan case workspace</h1><p>Loan processor · Underwriter</p><p class="notice">Demonstration only. AI summaries are advisory; underwriting decisions require an authorized human.</p></header>
+  <section class="card"><h2>Start triage</h2>
+    <label>API base URL</label><input id="api" value="http://localhost:5080">
+    <label>Case ID</label><input id="caseId" value="demo-001">
+    <label>Applicant ID</label><input id="applicant" value="A-1001">
+    <label>Monthly income</label><input id="income" type="number" value="8500">
+    <label>Requested amount</label><input id="amount" type="number" value="250000">
+    <label>Credit score</label><input id="score" type="number" value="740">
+    <label>Loan purpose</label><input id="purpose" value="Purchase">
+    <button onclick="triage()">Create triage case</button><pre id="result">Waiting for a case.</pre>
+  </section>
+  <section class="card"><h2>Underwriter decision</h2>
+    <label>Underwriter ID</label><input id="uw" value="U-42">
+    <label>Reason</label><input id="reason" value="Reviewed supporting documentation">
+    <button onclick="decide(true)">Approve workflow</button> <button onclick="decide(false)">Decline workflow</button>
+  </section>
+<script>
+  async function triage(){const base=document.querySelector('#api').value.replace(/\/$/,'');const id=document.querySelector('#caseId').value;const body={applicantId:document.querySelector('#applicant').value,monthlyIncome:Number(document.querySelector('#income').value),requestedAmount:Number(document.querySelector('#amount').value),creditScore:Number(document.querySelector('#score').value),loanPurpose:document.querySelector('#purpose').value};await call(`${base}/api/cases/${encodeURIComponent(id)}/triage`,body)}
+  async function decide(approve){const base=document.querySelector('#api').value.replace(/\/$/,'');const id=document.querySelector('#caseId').value;const body={underwriterId:document.querySelector('#uw').value,approve,reason:document.querySelector('#reason').value};await call(`${base}/api/cases/${encodeURIComponent(id)}/underwriter-decision`,body)}
+  async function call(url,body){const out=document.querySelector('#result');out.textContent='Working…';try{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});out.textContent=JSON.stringify(await r.json(),null,2)}catch(e){out.textContent=`Request failed: ${e}. Start the LoanAgent.Service and MCP server; check browser CORS settings.`}}
+</script>
+</body>
+</html>

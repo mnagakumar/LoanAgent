@@ -1,0 +1,8 @@
+.NET Core
+.vscode/
+.idea/
+bin/
+obj/
+*.user
+*.suo
+.env
